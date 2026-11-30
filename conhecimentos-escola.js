@@ -17,7 +17,7 @@ async function consultarConhecimentos(topico, pergunta = '', source = getSupabas
     if (topico === 'historia' && !rows.length) return { topico, status: 'disponivel', registros: [{ ...historia }], total: 1 };
     if (topico === 'cursos') {
         const turnos = /turnos?|periodos?/.test(normalizar(pergunta));
-        const turnoTarde = /\\b(?:tarde|vespertino)\\b/.test(normalizar(pergunta));
+        const turnoTarde = /\b(?:tarde|vespertino)\b/.test(normalizar(pergunta));
         const textoPergunta = normalizar(pergunta);
         const perguntaItinerarios = /itinerarios?|formativos?|linguagens|humanas|exatas|natureza|desenvolvimento de sistemas|escolh.{0,25}itinerario|(?:quando|em que ano).{0,30}itinerario/.test(textoPergunta);
         const perguntaEscolha = /(?:quando|em que ano|qual ano|que ano).{0,35}(?:escolhe|escolher|seleciona|itinerario)|(?:escolhe|escolher|seleciona).{0,35}(?:itinerario|trilha)/.test(textoPergunta);

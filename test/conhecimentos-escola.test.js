@@ -62,7 +62,7 @@ test('pergunta geral mostra os três itinerários, pergunta sobre tarde mantém 
  const {formatarConteudos}=require('../conteudos-escola');
  const geralTexto=formatarConteudos(geral), tardeTexto=formatarConteudos(tarde);
  for(const nome of ['Linguagens / Humanas','Exatas / Natureza','Técnico em Desenvolvimento de Sistemas'])assert.ok(geralTexto.includes(nome));
- assert.ok(geralTexto.includes('A escolha é feita no **1º ano'));
+ assert.ok(geralTexto.includes('A escolha é feita no 1º ano'));
  assert.doesNotMatch(tardeTexto,/Linguagens \/ Humanas|Exatas \/ Natureza/);
  assert.match(tardeTexto,/Técnico em Desenvolvimento de Sistemas/);
 });
@@ -74,7 +74,7 @@ test('responde itinerários e ano de escolha mesmo sem registro ID 9 disponível
  const {formatarConteudos}=require('../conteudos-escola');
  const textoGeral=formatarConteudos(geral), textoEscolha=formatarConteudos(escolha);
  for(const nome of ['Linguagens / Humanas','Exatas / Natureza','Técnico em Desenvolvimento de Sistemas'])assert.ok(textoGeral.includes(nome));
- assert.ok(textoEscolha.includes('A escolha é feita no **1º ano'));
+ assert.ok(textoEscolha.includes('A escolha é feita no 1º ano'));
  assert.match(textoEscolha,/a partir do 2º ano/);
 });
 
@@ -82,12 +82,16 @@ test('resposta de cursos apresenta as duas perguntas com formatação solicitada
  const db=await banco(t,[]);
  const result=await consultarConteudos('cursos','Quais cursos e itinerários formativos a escola oferece?',db);
  const texto=require('../conteudos-escola').formatarConteudos(result);
- assert.ok(texto.includes('**Pergunta:** Quais cursos e itinerários formativos a escola oferece?'));
- assert.ok(texto.includes('**Itinerários formativos:**'));
+ assert.ok(!texto.includes('**Pergunta:**'));
+ assert.ok(!texto.includes('**'));
+ assert.ok(!texto.includes('Quais cursos e itinerários formativos a escola oferece?'));
+ assert.ok(!texto.includes('Quando escolhemos o itinerário formativo?'));
+ assert.ok(texto.includes('Itinerários formativos:'));
  assert.ok(texto.includes('- Linguagens / Humanas'));
  assert.ok(texto.includes('- Exatas / Natureza'));
  assert.ok(texto.includes('- Técnico em Desenvolvimento de Sistemas'));
- assert.ok(texto.includes('**Pergunta:** Quando escolhemos o itinerário formativo?'));
- assert.ok(texto.includes('**1º ano do Ensino Médio**'));
- assert.ok(texto.includes('**2º ano**'));
+ assert.ok(texto.includes('A escolha é feita no 1º ano do Ensino Médio'));
+ assert.ok(texto.includes('a partir do 2º ano'));
+ assert.ok(!texto.includes('**1º ano do Ensino Médio**'));
+ assert.ok(!texto.includes('**2º ano**'));
 });

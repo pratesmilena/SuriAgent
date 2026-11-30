@@ -76,6 +76,8 @@ test('responde itinerários e ano de escolha mesmo sem registro ID 9 disponível
  for(const nome of ['Linguagens / Humanas','Exatas / Natureza','Técnico em Desenvolvimento de Sistemas'])assert.ok(textoGeral.includes(nome));
  assert.ok(textoEscolha.includes('A escolha é feita no 1º ano'));
  assert.match(textoEscolha,/a partir do 2º ano/);
+ assert.doesNotMatch(textoEscolha,/Linguagens \/ Humanas|Exatas \/ Natureza|Itinerários formativos|\\*\\*/);
+ assert.equal(textoEscolha,'A escolha é feita no 1º ano do Ensino Médio, e o percurso começa a ser cursado a partir do 2º ano.');
 });
 
 test('resposta de cursos apresenta as duas perguntas com formatação solicitada',async t=>{

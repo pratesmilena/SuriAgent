@@ -54,6 +54,17 @@ function criarPerguntaEscola({ consultar = consultarHorarios, localizar = consul
         if (somenteOutroPeriodo(pergunta)) return res.json({ handled: true, solucao: AVISO_MANHA, formato: 'texto' });
         const intencao = interpretar(pergunta);
         let topicos = identificarTopicos(pergunta);
+        // Cursos e itinerários têm resposta oficial determinística em config/cursos.json.
+        // Evita que a interpretação por IA selecione apenas o documento específico da tarde.
+        if (topicos.includes('cursos') && !/\b(?:turnos?|periodos?)\b/.test(normalizar(pergunta))) {
+            try {
+                const resultado = await conteudos('cursos', pergunta);
+                return res.json({ handled: true, solucao: formatarConteudos(resultado), formato: 'texto', fonte: 'base-escolar' });
+            } catch (error) {
+                const falha = erroConsulta(error);
+                return res.status(falha.status).json({ handled: true, erro: falha.mensagem, codigo: falha.codigo });
+            }
+        }
         let eletivasInterpretadas = false;
         const consultaExata = intencao.localizacao || intencao.listaTurmas || perguntaEletivas(pergunta)
             || (intencao.horario && intencao.turmas.length === 1 && intencao.dias.length === 1);

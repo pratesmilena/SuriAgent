@@ -87,6 +87,7 @@ test('pergunta geral de cursos é respondida diretamente pela base oficial, sem 
   '- Linguagens / Humanas',
   '- Exatas / Natureza',
   '- Técnico em Desenvolvimento de Sistemas',
+  '',
   'A escolha é feita no 1º ano do Ensino Médio, e o percurso começa a ser cursado a partir do 2º ano.'
  ].join('\n');
  let interpretacaoChamadas=0;

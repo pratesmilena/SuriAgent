@@ -20,7 +20,7 @@ async function consultarConhecimentos(topico, pergunta = '', source = getSupabas
         const turnoTarde = /\b(?:tarde|vespertino)\b/.test(normalizar(pergunta));
         const textoPergunta = normalizar(pergunta);
         const perguntaItinerarios = /itinerarios?|formativos?|linguagens|humanas|exatas|natureza|desenvolvimento de sistemas|escolh.{0,25}itinerario|(?:quando|em que ano).{0,30}itinerario/.test(textoPergunta);
-        const perguntaEscolha = /(?:quando|em que ano|qual ano|que ano).{0,35}(?:escolhe|escolher|seleciona|itinerario)|(?:escolhe|escolher|seleciona).{0,35}(?:itinerario|trilha)/.test(textoPergunta);
+        const perguntaEscolha = /(?:quando|em que ano|qual ano|que ano).{0,45}(?:escolh\w*|selecion\w*|itinerario)|(?:escolh\w*|selecion\w*).{0,45}(?:itinerario|trilha)/.test(textoPergunta);
         // As informações dos itinerários e da escolha estão confirmadas no arquivo de configuração,
         // portanto não dependem de o registro de cursos (ID 9) estar acessível no Supabase.
         if (!turnos && (perguntaItinerarios || perguntaEscolha || rows.some(row => Number(row.id) === 9))) {

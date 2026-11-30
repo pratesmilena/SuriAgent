@@ -77,3 +77,17 @@ test('responde itinerários e ano de escolha mesmo sem registro ID 9 disponível
  assert.match(textoEscolha,/Escolha no 1º ano/);
  assert.match(textoEscolha,/a partir do 2º ano/);
 });
+
+test('resposta de cursos apresenta as duas perguntas com formatação solicitada',async t=>{
+ const db=await banco(t,[]);
+ const result=await consultarConteudos('cursos','Quais cursos e itinerários formativos a escola oferece?',db);
+ const texto=require('../conteudos-escola').formatarConteudos(result);
+ assert.match(texto,/\\*\\*Pergunta:\*\\* Quais cursos e itinerários formativos a escola oferece\\?/);
+ assert.match(texto,/\\*\\*Itinerários formativos:\*\\*/);
+ assert.match(texto,/- Linguagens \\/ Humanas/);
+ assert.match(texto,/- Exatas \\/ Natureza/);
+ assert.match(texto,/- Técnico em Desenvolvimento de Sistemas/);
+ assert.match(texto,/\\*\\*Pergunta:\*\\* Quando escolhemos o itinerário formativo\\?/);
+ assert.match(texto,/\\*\\*1º ano do Ensino Médio\\*\\*/);
+ assert.match(texto,/\\*\\*2º ano\\*\\*/);
+});

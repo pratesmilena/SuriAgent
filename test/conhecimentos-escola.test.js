@@ -74,7 +74,7 @@ test('responde itinerários e ano de escolha mesmo sem registro ID 9 disponível
  const {formatarConteudos}=require('../conteudos-escola');
  const textoGeral=formatarConteudos(geral), textoEscolha=formatarConteudos(escolha);
  for(const nome of ['Linguagens / Humanas','Exatas / Natureza','Técnico em Desenvolvimento de Sistemas'])assert.ok(textoGeral.includes(nome));
- assert.match(textoEscolha,/Escolha no 1º ano/);
+ assert.match(textoEscolha,/A escolha é feita no \\*\\*1º ano/);
  assert.match(textoEscolha,/a partir do 2º ano/);
 });
 

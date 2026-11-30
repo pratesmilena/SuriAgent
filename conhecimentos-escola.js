@@ -25,13 +25,23 @@ async function consultarConhecimentos(topico, pergunta = '', source = getSupabas
         // portanto não dependem de o registro de cursos (ID 9) estar acessível no Supabase.
         if (!turnos && (perguntaItinerarios || perguntaEscolha || rows.some(row => Number(row.id) === 9))) {
             const listaItinerarios = turnoTarde ? cursos.itinerariosTarde : cursos.itinerarios;
-            const detalhesItinerarios = perguntaEscolha
-                ? '\\n\\n' + cursos.inicioItinerarios + '.'
-                : '\\n\\nItinerários formativos:\\n' + listaItinerarios.map(x => '• ' + x).join('\\n')
-                    + (perguntaItinerarios ? '\\n\\n' + cursos.inicioItinerarios + '.' : '');
+            let conteudo;
+            if (perguntaEscolha) {
+                conteudo = '**Pergunta:** Quando escolhemos o itinerário formativo?\n\nA escolha é feita no **1º ano do Ensino Médio**, e o percurso começa a ser cursado a partir do **2º ano**.';
+            } else if (perguntaItinerarios && !turnoTarde) {
+                conteudo = '**Pergunta:** Quais cursos e itinerários formativos a escola oferece?\n\n'
+                    + cursos.etapasTarde.map(x => x + '.').join('\n\n')
+                    + '\n\n**Itinerários formativos:**\n\n'
+                    + listaItinerarios.map(x => '- ' + x).join('\n')
+                    + '\n\n**Pergunta:** Quando escolhemos o itinerário formativo?\n\n'
+                    + 'A escolha é feita no **1º ano do Ensino Médio**, e o percurso começa a ser cursado a partir do **2º ano**.';
+            } else {
+                conteudo = cursos.etapasTarde.map(x => '• ' + x).join('\n')
+                    + '\n\nItinerários formativos:\n' + listaItinerarios.map(x => '• ' + x).join('\n')
+                    + (perguntaItinerarios ? '\n\n' + cursos.inicioItinerarios + '.' : '');
+            }
             return { topico, status: 'disponivel', registros: [{ titulo: 'Cursos oferecidos',
-                conteudo: cursos.etapasTarde.map(x => '• ' + x).join('\\n') + detalhesItinerarios,
-                fonte: cursos.fonte }], total: 1, resposta_sucinta: true };
+                conteudo, fonte: cursos.fonte }], total: 1, resposta_sucinta: true };
         }
         rows = rows.filter(row => normalizar(row.categoria) === 'cursos' || Number(row.id) === (turnos ? 13 : 9));
     }

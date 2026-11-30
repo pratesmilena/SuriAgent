@@ -62,7 +62,7 @@ test('pergunta geral mostra os três itinerários, pergunta sobre tarde mantém 
  const {formatarConteudos}=require('../conteudos-escola');
  const geralTexto=formatarConteudos(geral), tardeTexto=formatarConteudos(tarde);
  for(const nome of ['Linguagens / Humanas','Exatas / Natureza','Técnico em Desenvolvimento de Sistemas'])assert.ok(geralTexto.includes(nome));
- assert.match(geralTexto,/escolha no 1º ano/);
+ assert.ok(geralTexto.includes('A escolha é feita no **1º ano'));
  assert.doesNotMatch(tardeTexto,/Linguagens \/ Humanas|Exatas \/ Natureza/);
  assert.match(tardeTexto,/Técnico em Desenvolvimento de Sistemas/);
 });

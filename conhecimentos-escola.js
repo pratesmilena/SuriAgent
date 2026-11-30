@@ -29,10 +29,10 @@ async function consultarConhecimentos(topico, pergunta = '', source = getSupabas
             if (perguntaEscolha) {
                 conteudo = 'A escolha é feita no 1º ano do Ensino Médio, e o percurso começa a ser cursado a partir do 2º ano.';
             } else if (perguntaItinerarios && !turnoTarde) {
-                conteudo = cursos.etapasTarde.map(x => x + '.').join('\\n\\n')
-                    + '\\n\\nItinerários formativos:\\n\\n'
-                    + listaItinerarios.map(x => '- ' + x).join('\\n')
-                    + '\\n\\nA escolha é feita no 1º ano do Ensino Médio, e o percurso começa a ser cursado a partir do 2º ano.';
+                conteudo = cursos.etapasTarde.map(x => x + '.').join('\n\n')
+                    + '\n\nItinerários formativos:\n\n'
+                    + listaItinerarios.map(x => '- ' + x).join('\n')
+                    + '\n\nA escolha é feita no 1º ano do Ensino Médio, e o percurso começa a ser cursado a partir do 2º ano.';
             } else {
                 conteudo = cursos.etapasTarde.map(x => '• ' + x).join('\n')
                     + '\n\nItinerários formativos:\n' + listaItinerarios.map(x => '• ' + x).join('\n')

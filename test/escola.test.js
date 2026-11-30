@@ -80,19 +80,14 @@ test('localização do Supabase é apresentada sem prefixo ou título adicional'
 
 test('pergunta geral de cursos é respondida diretamente pela base oficial, sem passar pela interpretação IA',async t=>{
  const esperado=[
-  '**Pergunta:** Quais cursos e itinerários formativos a escola oferece?',
-  '',
   'Ensino Médio: 1ª a 3ª série.',
   '',
-  '**Itinerários formativos:**',
+  'Itinerários formativos:',
   '',
   '- Linguagens / Humanas',
   '- Exatas / Natureza',
   '- Técnico em Desenvolvimento de Sistemas',
-  '',
-  '**Pergunta:** Quando escolhemos o itinerário formativo?',
-  '',
-  'A escolha é feita no **1º ano do Ensino Médio**, e o percurso começa a ser cursado a partir do **2º ano**.'
+  'A escolha é feita no 1º ano do Ensino Médio, e o percurso começa a ser cursado a partir do 2º ano.'
  ].join('\n');
  let interpretacaoChamadas=0;
  const r=await ask(t,'Quais cursos e itinerários formativos a escola oferece?',{conteudos:async(topico,pergunta)=>{assert.equal(topico,'cursos');assert.match(pergunta,/itinerários/);return {topico,origem:'conhecimentos',status:'disponivel',registros:[{conteudo:esperado}],total:1};},interpretacao:async()=>{interpretacaoChamadas++;return {tipo:'conhecimentos',resultado:{registros:[{conteudo:'Resposta limitada ao período da tarde'}]}};}});

@@ -27,14 +27,12 @@ async function consultarConhecimentos(topico, pergunta = '', source = getSupabas
             const listaItinerarios = turnoTarde ? cursos.itinerariosTarde : cursos.itinerarios;
             let conteudo;
             if (perguntaEscolha) {
-                conteudo = '**Pergunta:** Quando escolhemos o itinerário formativo?\n\nA escolha é feita no **1º ano do Ensino Médio**, e o percurso começa a ser cursado a partir do **2º ano**.';
+                conteudo = 'A escolha é feita no 1º ano do Ensino Médio, e o percurso começa a ser cursado a partir do 2º ano.';
             } else if (perguntaItinerarios && !turnoTarde) {
-                conteudo = '**Pergunta:** Quais cursos e itinerários formativos a escola oferece?\n\n'
-                    + cursos.etapasTarde.map(x => x + '.').join('\n\n')
-                    + '\n\n**Itinerários formativos:**\n\n'
-                    + listaItinerarios.map(x => '- ' + x).join('\n')
-                    + '\n\n**Pergunta:** Quando escolhemos o itinerário formativo?\n\n'
-                    + 'A escolha é feita no **1º ano do Ensino Médio**, e o percurso começa a ser cursado a partir do **2º ano**.';
+                conteudo = cursos.etapasTarde.map(x => x + '.').join('\\n\\n')
+                    + '\\n\\nItinerários formativos:\\n\\n'
+                    + listaItinerarios.map(x => '- ' + x).join('\\n')
+                    + '\\n\\nA escolha é feita no 1º ano do Ensino Médio, e o percurso começa a ser cursado a partir do 2º ano.';
             } else {
                 conteudo = cursos.etapasTarde.map(x => '• ' + x).join('\n')
                     + '\n\nItinerários formativos:\n' + listaItinerarios.map(x => '• ' + x).join('\n')

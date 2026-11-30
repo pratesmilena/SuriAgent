@@ -76,3 +76,11 @@ test('localização do Supabase é apresentada sem prefixo ou título adicional'
  const r=await ask(t,'Onde fica a escola?',{localizar:async()=>({endereco:conteudo,origem:'supabase-conhecimentos'})});
  assert.equal(r.body.solucao,conteudo);assert.equal(r.body.formato,'texto');
 });
+
+
+test('pergunta geral de cursos é respondida diretamente pela base oficial, sem passar pela interpretação IA',async t=>{
+ const esperado='**Pergunta:** Quais cursos e itinerários formativos a escola oferece?\\n\\nEnsino Médio: 1ª a 3ª série.\\n\\n**Itinerários formativos:**\\n\\n- Linguagens / Humanas\\n- Exatas / Natureza\\n- Técnico em Desenvolvimento de Sistemas\\n\\n**Pergunta:** Quando escolhemos o itinerário formativo?\\n\\nA escolha é feita no **1º ano do Ensino Médio**, e o percurso começa a ser cursado a partir do **2º ano**.';
+ let interpretacaoChamadas=0;
+ const r=await ask(t,'Quais cursos e itinerários formativos a escola oferece?',{conteudos:async(topico,pergunta)=>{assert.equal(topico,'cursos');assert.match(pergunta,/itinerários/);return {topico,status:'disponivel',registros:[{conteudo:esperado}],total:1};},interpretacao:async()=>{interpretacaoChamadas++;return {tipo:'conhecimentos',resultado:{registros:[{conteudo:'Resposta limitada ao período da tarde'}]}};}});
+ assert.equal(r.status,200);assert.equal(r.body.handled,true);assert.equal(r.body.solucao,esperado);assert.equal(interpretacaoChamadas,0);
+});

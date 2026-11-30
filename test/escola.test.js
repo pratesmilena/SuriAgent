@@ -95,6 +95,6 @@ test('pergunta geral de cursos é respondida diretamente pela base oficial, sem 
   'A escolha é feita no **1º ano do Ensino Médio**, e o percurso começa a ser cursado a partir do **2º ano**.'
  ].join('\n');
  let interpretacaoChamadas=0;
- const r=await ask(t,'Quais cursos e itinerários formativos a escola oferece?',{conteudos:async(topico,pergunta)=>{assert.equal(topico,'cursos');assert.match(pergunta,/itinerários/);return {topico,status:'disponivel',registros:[{conteudo:esperado}],total:1};},interpretacao:async()=>{interpretacaoChamadas++;return {tipo:'conhecimentos',resultado:{registros:[{conteudo:'Resposta limitada ao período da tarde'}]}};}});
+ const r=await ask(t,'Quais cursos e itinerários formativos a escola oferece?',{conteudos:async(topico,pergunta)=>{assert.equal(topico,'cursos');assert.match(pergunta,/itinerários/);return {topico,origem:'conhecimentos',status:'disponivel',registros:[{conteudo:esperado}],total:1};},interpretacao:async()=>{interpretacaoChamadas++;return {tipo:'conhecimentos',resultado:{registros:[{conteudo:'Resposta limitada ao período da tarde'}]}};}});
  assert.equal(r.status,200);assert.equal(r.body.handled,true);assert.equal(r.body.solucao,esperado);assert.equal(interpretacaoChamadas,0);
 });

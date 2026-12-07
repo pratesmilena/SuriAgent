@@ -26,7 +26,7 @@ A grade cadastrada e integrada ao sistema é a do período da tarde. Quando uma 
 | Servidor e API | Node.js e Express |
 | Banco de dados e autenticação | Supabase, PostgreSQL e Supabase Auth |
 | Inteligência artificial | Gemini, Groq ou OpenRouter, conforme configuração |
-| Publicação | Netlify Functions ou servidor Node.js |
+| Acesso público atual | ngrok, com o servidor Node.js em execução |
 
 ## Como executar localmente
 
@@ -89,14 +89,35 @@ O projeto também possui verificações específicas para configuração local, 
 
 Os testes automatizados ajudam a verificar o comportamento do código, mas não substituem a conferência dos dados e das credenciais nos serviços externos.
 
-## Publicação
+## Como acessar pela internet com ngrok
 
-O repositório possui configurações para publicação no Netlify e no Render. As variáveis de ambiente precisam ser cadastradas no painel da plataforma escolhida.
+Atualmente, o acesso público ao SuriAgent é disponibilizado por meio do ngrok. O ngrok cria um endereço HTTPS público que encaminha as solicitações para o servidor Node.js em execução no computador que está hospedando a aplicação.
+
+Para disponibilizar o sistema:
+
+1. Abra o terminal na pasta do projeto.
+2. Inicie o servidor da aplicação:
+
+```sh
+npm start
+```
+
+3. Em outro terminal, inicie o túnel ngrok apontando para a porta local utilizada pelo servidor:
+
+```sh
+ngrok http 3000
+```
+
+4. Copie o endereço HTTPS exibido pelo ngrok (normalmente terminado em `ngrok-free.app`) e compartilhe esse endereço para acessar o SuriAgent pela internet.
+
+O endereço público pode mudar quando o túnel é reiniciado. Para que o sistema continue acessível, o computador que executa a aplicação, o servidor Node.js e o túnel ngrok precisam permanecer ligados e em funcionamento. Encerrar qualquer um deles interrompe o acesso público.
+
+Se a porta configurada para o servidor for alterada, ajuste também o número da porta informado no comando do ngrok.
+
+O repositório mantém também arquivos de configuração e guias de publicação para Netlify e Render, que são alternativas de hospedagem e não representam o endereço público fornecido pelo túnel ngrok:
 
 - [Guia de publicação no Netlify](docs/PUBLICAR_NETLIFY.md)
 - [Guia de publicação no Render](docs/PUBLICAR_RENDER.md)
-
-O serviço gratuito do Render pode suspender após períodos sem uso. A disponibilidade depende dos limites e das condições da plataforma.
 
 ## Organização dos arquivos
 

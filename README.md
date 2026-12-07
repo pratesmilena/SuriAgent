@@ -1,189 +1,165 @@
 # SuriAgent
 
-Assistente virtual voltado ao **período da tarde** da Escola Estadual República do Suriname, com consulta de informações escolares e horários no Supabase, chat e login opcional com Google.
+O SuriAgent é um assistente virtual da Escola Estadual República do Suriname. O projeto atende principalmente às consultas do período da tarde e reúne informações escolares, horários de aula e um chat para dúvidas gerais.
 
-**Site publicado** [suri-agent.netlify.app](https://suri-agent.netlify.app).
+Site: https://suri-agent.netlify.app
 
-O repositório também inclui configuração para testes no **Render Free**, com interface e API no mesmo servidor. Nenhum novo domínio foi provisionado nesta entrega.
+## O que o sistema oferece
 
-## Funcionalidades
+O sistema permite consultar os horários por turma e dia da semana, além de pesquisar informações sobre a escola, como endereço, história, cursos, projetos, eventos, professores, disciplinas e eletivas.
 
-- Consulta de aulas por turma e dia, de segunda a sexta-feira, ou pela semana completa. As turmas são carregadas do Supabase.
-- Chat com perguntas sobre horários, localização, história, cursos, projetos, ambiente escolar, eventos, espaços, perguntas frequentes, professores e disciplinas.
-- Interpretação de formulações variadas com Gemini: o servidor valida a seleção de conteúdos e as consultas a horários, turmas, docentes e eletivas. Perguntas ambíguas pedem esclarecimento; consultas exatas mantêm o caminho direto. Sem disponibilidade da IA, permanecem as regras anteriores.
-- Exibição dos conteúdos escolares sem títulos, perguntas duplicadas ou fontes extras. Quando solicitada uma seleção com IA, a resposta é montada com trechos do banco, sem redação de fatos novos.
-- Pesquisa Google secundária para informações ausentes na base, com identificação da origem externa, fontes e sugestões de pesquisa. Exige modelo/cota compatíveis; essa nova chamada ainda precisa de validação ao vivo após publicação.
-- Consulta de eletivas pelos vínculos docentes e pela disciplina `ELETIVA` da grade, com professores e turmas. Os temas das eletivas não são inferidos quando ausentes do cadastro.
-- Perguntas frequentes com oito sugestões úteis e atalhos para consultar o chat. São sugestões editoriais, sem ranking de uso ou coleta de conversas.
-- Busca de perguntas escolares não reconhecidas por termos do título, conteúdo e palavras-chave, sem listar uma FAQ genérica.
-- Consulta de professores e disciplinas combinando o cadastro docente publicado e a grade da tarde, com reconhecimento de Ale/Alessandra nas pesquisas.
-- Chat geral com integração a Gemini, Groq ou OpenRouter, conforme configuração no servidor. A interface não oferece seleção de provedor ou modelo.
-- Login Google pelo Supabase Auth, com opção de continuar como visitante. As consultas escolares estão disponíveis nos dois modos.
-- Janela **Meu perfil** com nome, e-mail e botão de saída; boas-vindas temporárias após o login.
-- Interface responsiva em verde e roxo, menu lateral retrátil, navegação por seções e gradiente animado Plasma.
+O chat escolar consulta os dados disponíveis no Supabase. Quando a integração com Gemini está configurada, ela ajuda a interpretar perguntas feitas de formas diferentes. A resposta final é validada e montada pelo servidor com base nas informações cadastradas. Se a pergunta estiver ambígua ou faltar algum dado, o assistente pode pedir esclarecimentos ou informar que não encontrou a informação.
 
-O chat mantém a conversa na página; não grava histórico permanente. O login não concede edição do banco nem permissões administrativas.
+O projeto também possui um chat para dúvidas gerais, com integração a serviços de IA configurados no ambiente. Esse chat depende de uma chave válida e da disponibilidade do serviço escolhido.
 
-## Tecnologias
+O acesso às consultas escolares não exige login. Quem quiser pode entrar com uma conta Google pelo Supabase Auth. O login permite identificar o usuário na interface, mas não dá acesso administrativo nem permissão para alterar os dados escolares.
 
-| Camada | Implementação |
+A conversa permanece na página durante o uso, mas não existe gravação permanente do histórico. Os horários e conteúdos escolares são consultados no Supabase; a grade integrada atualmente é a do período da tarde. O sistema não deve ser usado para presumir horários, eventos ou informações de outros turnos que não estejam cadastrados.
+
+## Tecnologias utilizadas
+
+| Parte do projeto | Tecnologias |
 | --- | --- |
-| Interface | HTML, CSS, JavaScript, Bootstrap 5 |
-| Gradiente | React, componente AnimatedGradient do Spell UI e esbuild |
-| API | Node.js 24 e Express 5 |
-| Dados escolares e autenticação | Supabase, PostgreSQL e Supabase Auth |
-| Publicação | Netlify Functions ou servidor Node.js no Render |
-| Templates locais | SQLite |
+| Interface | HTML, CSS, JavaScript e Bootstrap 5 |
+| Elemento visual | React, AnimatedGradient (Spell UI) e esbuild |
+| Servidor e API | Node.js 24 e Express 5 |
+| Banco de dados e autenticação | Supabase, PostgreSQL e Supabase Auth |
+| Recursos locais | SQLite para os templates de código |
 | Testes | Node.js Test Runner e PGlite |
+| Publicação | Netlify Functions e configuração alternativa para Render |
 
-Marked e DOMPurify são usados para renderizar e sanitizar as respostas Markdown do chat geral. As respostas escolares são exibidas como texto. Os arquivos de Bootstrap, Marked e DOMPurify são servidos junto da aplicação.
+O Marked e o DOMPurify são usados para exibir e sanitizar respostas em Markdown no chat geral. As respostas do chat escolar são apresentadas como texto.
 
-## Executar localmente
+## Como executar no computador
 
-Requisitos: **Node.js 24**, npm e acesso ao projeto Supabase configurado.
+É necessário ter Node.js 24, npm e acesso ao projeto Supabase.
+
+Na pasta do projeto, instale as dependências:
 
 ```sh
 npm ci
 ```
 
-Execute `npm run setup:local` para criar `.env` sem substituir um arquivo existente. Preencha as variáveis necessárias, confira com `npm run check:local` e inicie:
+Crie o arquivo de configuração local:
 
 ```sh
-npm start
+npm run setup:local
 ```
 
-Abra **http://localhost:3000**. A porta pode ser alterada com `PORT`. O comando de início compila o componente visual automaticamente.
-
-No PowerShell, caso a política de scripts bloqueie `npm.ps1`, use:
-
-```powershell
-npm.cmd ci
-npm.cmd run setup:local
-npm.cmd run check:local
-npm.cmd start
-```
-
-Para atualizar uma instalação existente, obtenha as alterações do Git e reinstale as dependências quando o arquivo de dependências mudar. Preserve seu `.env` e o banco local.
-
-## Configuração
-
-| Variável | Uso |
-| --- | --- |
-| `SUPABASE_URL` | URL do projeto Supabase |
-| `SUPABASE_PUBLISHABLE_KEY` | Chave pública para as consultas escolares |
-| `SUPABASE_AUTH_PUBLISHABLE_KEY` | Chave pública específica do login, quando configurada separadamente |
-| `AI_PROVIDER` | Serviço do chat geral: `gemini`, `groq` ou `openrouter` |
-| `SURI_GEMINI` (ou `GEMINI_API_KEY`), `GROQ_API_KEY`, `OPENROUTER_API_KEY` | Chave do serviço escolhido, usada no servidor |
-| `GEMINI_MODEL`, `GROQ_MODEL`, `OPENROUTER_MODEL` | Modelo do serviço escolhido |
-| `PORT` | Porta local, padrão `3000` |
-
-As consultas escolares não exigem chave de IA. O chat geral depende de credencial válida, acesso ao modelo e disponibilidade do serviço configurado. A aplicação não escolhe automaticamente o melhor modelo.
-
-Não versione `.env`, chaves secretas ou bancos locais. Não use `service_role` nem `sb_secret_...` como chave pública. As permissões de leitura são controladas por grants e RLS no Supabase; o login Google também depende da configuração de OAuth e URLs de redirecionamento no painel do serviço.
-
-## Dados escolares
-
-| Tabela | Finalidade |
-| --- | --- |
-| `public.conhecimentos` | Informações escolares: `id`, `categoria`, `titulo`, `conteudo`, `palavras_chave` e publicação controlada por `suri_publicado`/RLS |
-| `public.horario_aulatarde` | Turma, dia, número da aula, início, professor e disciplina |
-| `public.escola_professor_disciplinas` | Vínculos docentes, etapa, confirmação e publicação |
-
-O backend também mantém compatibilidade com `escola_conteudos` e `escola_eventos`. Quando essas tabelas não existem ou não fornecem resultados para o assunto, consulta a base existente `conhecimentos`. Elas não são requisito para usar essa base.
-
-Os arquivos de `config/` contêm o endereço de referência, a oferta de cursos informada pela escola e o histórico conferido nos decretos. Os registros disponíveis no Supabase têm tratamento próprio; os arquivos não são uma cópia sincronizada de todo o banco.
-
-Alterações nos horários do Supabase são lidas a cada consulta; não exigem novo deploy nem `git pull`. A grade integrada é a da tarde. A aplicação não infere horários da manhã, datas de eventos ou atribuições docentes ausentes do cadastro.
-
-Os scripts em `docs/sql/` são executados manualmente pelo administrador. Não há execução automática de migrações na inicialização ou no deploy. Confira a finalidade de cada script antes de aplicá-lo a um banco existente.
-
-## API
-
-| Método e rota | Finalidade |
-| --- | --- |
-| `GET /api/horarios/catalogo` | Turmas e dias disponíveis |
-| `GET /api/horarios?turma=...&dia=...` | Aulas da turma; aceita dias de segunda a sexta ou `SEMANA` |
-| `POST /api/escola/perguntar` | Pergunta escolar no corpo `{ "pergunta": "..." }` |
-| `GET /api/escola/perguntas-frequentes` | Sugestões editoriais de perguntas |
-| `GET /api/escola/conteudos/:topico` | Registros por assunto |
-| `GET /api/escola` | Cadastro de referência da escola |
-| `GET /api/auth/config` | Configuração pública necessária ao login |
-| `POST /api/diagnosticar` | Chat geral no corpo `{ "logErro": "..." }` |
-| `GET /api/status` | Estado da configuração e revisão do deploy, sem valores secretos |
-| `GET /api/templates`, `POST /api/templates` | Templates de código na execução local com SQLite |
-
-A API possui validação de entradas, limites de tempo e limite de requisições. A consulta escolar diferencia configuração ausente, falha de acesso e resultado vazio. Os templates SQLite ficam indisponíveis na publicação Netlify; o banco local não é compartilhado com a hospedagem.
-
-## Testes e verificações
+Preencha o arquivo `.env` com as informações necessárias. Depois, confira a configuração e inicie o servidor:
 
 ```sh
 npm run check:local
-npm test
-npm run build:render
-npm run build:netlify
-npm run check:school
-npm run check:contents
-npm run check:gemini  # uma chamada real ao Gemini, se a chave estiver configurada
-npm run check:school-ai  # três testes reais de interpretação
-npm run check:school-ai -- --web  # acrescenta uma pesquisa Google real
+npm start
 ```
 
-A suíte atual contém **139 testes**: contratos HTTP, interpretação das perguntas, consultas Supabase, apresentação das respostas, autenticação, configuração, publicação Netlify e scripts SQL executados em PostgreSQL local por PGlite.
+A aplicação ficará disponível em http://localhost:3000. Para usar outra porta, configure a variável `PORT`.
 
-As verificações de integração usam as credenciais do ambiente e apenas leem dados. `check:school` verifica uma turma/dia e o endereço; `check:contents` verifica os assuntos da base. Relatórios locais ficam em `.local/`, fora do Git.
+No PowerShell, se a execução de `npm.ps1` estiver bloqueada, use `npm.cmd` no lugar de `npm`.
 
-Também foram verificados com o Supabase real os 385 horários das 11 turmas e, após a correção de apresentação, as perguntas sobre eventos, projetos, localização e etapas de ensino. Os testes de provedores de IA usam respostas simuladas; não comprovam disponibilidade ou qualidade dos modelos em uma conta específica.
+O comando `setup:local` não substitui um arquivo `.env` que já exista. Mantenha esse arquivo fora do Git e não compartilhe chaves de acesso.
 
-## Publicação no Render Free
+## Configuração
 
-O arquivo `render.yaml` configura um Web Service Node.js no plano Free. Build: `npm ci && npm run build:render`; início: `npm run start:render`; health check: `/healthz`. As variáveis são preenchidas no painel, fora do Git. O Supabase existente continua sendo usado, e os templates SQLite permanecem somente locais.
+As principais variáveis usadas pela aplicação são:
 
-O serviço gratuito suspende após inatividade e tem limites de uso/build. Não há garantia de disponibilidade permanente ou gratuidade ilimitada. Confira [o guia de publicação e as condições consultadas](docs/PUBLICAR_RENDER.md).
+| Variável | Finalidade |
+| --- | --- |
+| `SUPABASE_URL` | Endereço do projeto Supabase |
+| `SUPABASE_PUBLISHABLE_KEY` | Chave pública usada nas consultas escolares |
+| `SUPABASE_AUTH_PUBLISHABLE_KEY` | Chave pública de autenticação, quando separada |
+| `AI_PROVIDER` | Serviço usado pelo chat geral |
+| `SURI_GEMINI` ou `GEMINI_API_KEY` | Chave do Gemini |
+| `GROQ_API_KEY` | Chave da Groq |
+| `OPENROUTER_API_KEY` | Chave da OpenRouter |
+| `PORT` | Porta do servidor local |
 
-## Publicação no Netlify
+As consultas escolares básicas não dependem de uma chave de IA. O chat geral e alguns recursos de interpretação dependem da configuração do serviço correspondente.
 
-O repositório inclui `netlify.toml` com:
+Não coloque chaves privadas no código do navegador. Não use chaves administrativas do Supabase como chave pública. As permissões de leitura dependem das configurações de acesso e das políticas RLS do banco. O login Google também precisa estar configurado no painel do Supabase, com os endereços de redirecionamento corretos.
 
-- Build: `npm run build:netlify`.
-- Diretório publicado: `dist`.
-- Functions: `netlify/functions`.
-- API Express empacotada como Function, com consultas sem armazenamento em cache.
+## Dados escolares
 
-As variáveis precisam estar configuradas no Netlify para a execução das Functions. Alterações enviadas à branch conectada são publicadas conforme a configuração de deploy da conta. Configurações OAuth, permissões e conteúdos do Supabase são externos ao GitHub.
+O sistema utiliza principalmente estas tabelas:
 
-## Organização
+| Tabela | Conteúdo |
+| --- | --- |
+| `public.conhecimentos` | Informações gerais sobre a escola |
+| `public.horario_aulatarde` | Horários, turmas, professores e disciplinas |
+| `public.escola_professor_disciplinas` | Relação de professores e disciplinas |
+
+O código mantém compatibilidade com outras tabelas de conteúdo e eventos, quando elas estão disponíveis. Os arquivos da pasta `config/` guardam informações de referência, como endereço, cursos e histórico da escola; eles não são uma cópia completa e sincronizada do banco.
+
+As alterações feitas diretamente no Supabase ficam disponíveis nas consultas seguintes, sem precisar alterar o código ou publicar o site novamente. Os scripts SQL da pasta `docs/sql/` devem ser conferidos e executados manualmente por alguém responsável pelo banco.
+
+## Rotas principais da API
+
+| Método e rota | Uso |
+| --- | --- |
+| `GET /api/horarios/catalogo` | Lista turmas e dias disponíveis |
+| `GET /api/horarios?turma=...&dia=...` | Consulta os horários de uma turma |
+| `POST /api/escola/perguntar` | Envia uma pergunta sobre a escola |
+| `GET /api/escola/perguntas-frequentes` | Lista sugestões de perguntas |
+| `GET /api/escola/conteudos/:topico` | Consulta conteúdos por assunto |
+| `GET /api/escola` | Retorna dados de referência da escola |
+| `GET /api/auth/config` | Retorna a configuração pública do login |
+| `POST /api/diagnosticar` | Envia uma pergunta ao chat geral |
+| `GET /api/status` | Consulta o estado da aplicação |
+| `GET /api/templates` e `POST /api/templates` | Acessam templates na execução local |
+
+Os templates usam SQLite e ficam disponíveis apenas na execução local. Eles não são compartilhados com a hospedagem do Netlify.
+
+## Testes
+
+Para executar os testes automatizados:
+
+```sh
+npm test
+```
+
+O projeto também possui comandos para conferir a configuração local, os conteúdos escolares, a conexão com o Supabase e as integrações de IA. Alguns desses comandos fazem consultas reais e precisam das variáveis correspondentes configuradas. Consulte os arquivos da pasta `docs/` antes de executá-los.
+
+## Publicação
+
+### Netlify
+
+O repositório possui configuração para publicar a interface em `dist` e executar a API por meio de Netlify Functions. As variáveis de ambiente precisam ser cadastradas no painel do Netlify. O deploy não cria nem altera as tabelas do Supabase.
+
+Consulte [o guia de publicação no Netlify](docs/PUBLICAR_NETLIFY.md).
+
+### Render
+
+Também existe uma configuração para executar o servidor Node.js no Render Free. Esse ambiente pode suspender o serviço após um período sem acessos e possui limites de uso. Os templates SQLite continuam disponíveis somente localmente.
+
+Consulte [o guia de publicação no Render](docs/PUBLICAR_RENDER.md).
+
+## Organização dos arquivos
 
 ```text
-public/             Interface, navegação, chat e login
-ui/                 Componente do gradiente animado
-config/             Informações de referência da escola
-netlify/functions/  Entrada da API na hospedagem
-scripts/            Compilação e verificações
-test/              Testes automatizados
-dados/              Cadastro estruturado de professores
-docs/               Guias, SQL e modelos de importação
+public/              Interface, navegação, chat e login
+ui/                  Componente visual do gradiente
+config/              Informações de referência da escola
+netlify/functions/   Entrada da API no Netlify
+scripts/             Scripts de compilação e verificação
+test/                Testes automatizados
+dados/               Dados estruturados de professores
+docs/                Guias, arquivos SQL e modelos de importação
 ```
 
-Os módulos da API, consultas e configuração ficam na raiz. `dist/`, `public/generated/`, `.env`, `.local/`, `node_modules/` e `banco.db` não são versionados.
+Os módulos do servidor, consultas e configurações complementares ficam na raiz do projeto. Arquivos locais, dependências e resultados de compilação não devem ser enviados ao Git.
 
 ## Documentação
 
-- [Perguntas frequentes e análise de acompanhamento](docs/PERGUNTAS_FREQUENTES.md)
-- [Gemini com a base escolar](docs/GEMINI_E_SUPABASE.md)
-- [Testar localmente no VS Code](docs/TESTAR_LOCALMENTE.md)
-- [Publicação no Render Free](docs/PUBLICAR_RENDER.md)
+- [Perguntas frequentes](docs/PERGUNTAS_FREQUENTES.md)
+- [Gemini e Supabase](docs/GEMINI_E_SUPABASE.md)
+- [Como testar localmente](docs/TESTAR_LOCALMENTE.md)
 - [Publicação no Netlify](docs/PUBLICAR_NETLIFY.md)
+- [Publicação no Render](docs/PUBLICAR_RENDER.md)
 - [Login Google e interface](docs/LOGIN_GOOGLE_E_INTERFACE.md)
-- [Base existente conhecimentos](docs/CORRIGIR_BASE_CONHECIMENTOS.md)
-- [Professores e disciplinas](docs/PROFESSORES_E_TABELAS.md)
+- [Base de conhecimentos](docs/CORRIGIR_BASE_CONHECIMENTOS.md)
+- [Professores e tabelas](docs/PROFESSORES_E_TABELAS.md)
 - [Verificação das consultas escolares](docs/VERIFICACAO_ESCOLA.md)
 
-## Licença e componentes
+## Licença
 
-O pacote declara licença ISC. Bootstrap, React, Supabase e os demais componentes seguem suas próprias licenças. O gradiente utiliza o componente AnimatedGradient do Spell UI; as referências e os avisos presentes nos componentes devem ser preservados.
-
-## Escopo do período da tarde
-
-Consultas de professores e eletivas usam os vínculos da grade da tarde. Textos gerais que misturam turnos não são apresentados como se fossem exclusivos da tarde: a descrição de horários é limitada ao trecho confirmado da tarde e os totais de matrículas do censo não são atribuídos a esse turno. História e endereço continuam disponíveis como informações gerais. A oferta confirmada para a tarde inclui Ensino Médio e Técnico em Desenvolvimento de Sistemas; outras ofertas não são presumidas para esse período. Perguntas sobre manhã ou período matutino, inclusive comparações com a tarde, recebem um aviso de informação ainda não disponível, sem consultar o banco ou o Gemini. Nenhum registro da manhã foi excluído do banco.
-
-Se o site apresentar uma resposta antiga após uma atualização, confira o deploy de produção no Netlify e a branch conectada (`main`). Execute um novo deploy da versão mais recente e confira `GET /api/status`: o campo `revisao` identifica o commit incluído no build. Atualizar o navegador não substitui um deploy da API.
+O pacote do projeto declara licença ISC. Bibliotecas e componentes de terceiros seguem suas próprias licenças e avisos.

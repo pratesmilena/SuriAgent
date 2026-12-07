@@ -1,7 +1,7 @@
 {
   "name": "suri-agent",
   "version": "1.0.0",
-  "description": "Sistema Estudantil de Suporte Dev e Configuração via IA",
+  "description": "Assistente virtual escolar com consulta de horários e informações da escola.",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",

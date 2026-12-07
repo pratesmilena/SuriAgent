@@ -2,8 +2,6 @@
 
 Assistente virtual voltado ao **período da tarde** da Escola Estadual República do Suriname, com consulta de informações escolares e horários no Supabase, chat e login opcional com Google.
 
-**Site publicado** [suri-agent.netlify.app](https://suri-agent.netlify.app).
-
 O repositório também inclui configuração para testes no **Render Free**, com interface e API no mesmo servidor. Nenhum novo domínio foi provisionado nesta entrega.
 
 ## Funcionalidades

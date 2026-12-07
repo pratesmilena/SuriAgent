@@ -1,43 +1,47 @@
-# Aplicação dos três materiais ao SuriAgent
+# Análise de materiais sobre Supabase e aplicação no SuriAgent
 
-## Fontes e limites
+Este documento registra conceitos de materiais de estudo sobre Supabase e como eles se relacionam com a implementação do SuriAgent. As observações abaixo distinguem o que foi identificado no projeto das etapas que ainda dependem de configuração no painel do Supabase.
 
-Análise dos resumos fornecidos pela responsável pelo projeto. Não foi possível assistir aos vídeos diretamente: o acesso ao YouTube retornou HTTP 403. Não são atribuídos aos autores comandos SQL nem correções que os resumos não comprovam.
+## Materiais consultados e limites
+
+A análise foi feita a partir de resumos, transcrições e descrições disponíveis dos materiais. Nem todos os vídeos puderam ser consultados integralmente; por isso, não são atribuídos aos autores comandos SQL ou procedimentos que não estejam documentados nos materiais.
 
 1. Robson Oliveira — Supabase, banco e login: https://www.youtube.com/watch?v=lgd_GgomCmE. Resumo baseado em transcrição e descrição.
 2. Bruno Devx — Lovable, Supabase e GitHub: https://www.youtube.com/watch?v=SIKe2bv5qHw. Material parcial, baseado em título e descrição; não permite reproduzir procedimentos técnicos.
 3. NoCode StartUp — curso Supabase: https://www.youtube.com/watch?v=OztHXOnQLXc. Resumo baseado em transcrição e descrição.
 
-## O que se aplica
+## Relação com o projeto
 
-| Conceito | Evidência no SuriAgent | Ação aplicável |
+| Conceito | Situação identificada no SuriAgent | O que considerar |
 | --- | --- | --- |
-| URL e chave pública | A chave fornecida alcançou a Data API; a resposta de horários identificou o papel anon e privilégio ausente | Manter a conexão existente; não trocar por chave administrativa |
-| Esquema compatível | A captura confirma conhecimentos com id, categoria, titulo, conteudo; endereço no id 4 | Consultar o esquema existente, sem recriar tabelas |
-| Permissões SQL e RLS | PostgreSQL 42501: permission denied for table horario_aulatarde; conhecimentos sem linhas visíveis | Conferir GRANT SELECT e políticas por papel no painel administrativo |
-| Authentication | O cliente atual é de servidor, sem sessão de usuário, usando a chave publishable | Se a leitura for restrita, implementar login e propagar/verificar o JWT nas consultas; adicionar apenas a tela não basta |
-| Validar a integração | Testes locais cobrem o contrato e o tratamento de falhas; o teste real ainda falha | Reexecutar check:school após a liberação administrativa e conferir o chat e as turmas reais |
-| GitHub e frontend | Código já possui Express, Bootstrap e integração GitHub | Não migrar para Lovable nem trocar o frontend para corrigir privilégio SQL |
+| URL e chave pública | A aplicação utiliza a Data API do Supabase com chave pública | A chave pública não substitui as permissões definidas no banco |
+| Estrutura das tabelas | A tabela conhecimentos utiliza campos como id, categoria, titulo e conteudo | Consultar o esquema existente antes de criar ou alterar tabelas |
+| Permissões e RLS | Foi identificado erro PostgreSQL 42501 por falta de privilégio SELECT em horario_aulatarde | Conferir GRANT e políticas para o papel que realiza a consulta |
+| Autenticação | O backend utiliza a chave pública para consultas; o login Google é opcional | Se os dados forem restritos, é necessário validar a sessão e aplicar regras para usuários autenticados |
+| Testes da integração | Existem verificações locais e verificações que consultam o Supabase real | Testes simulados não comprovam que as permissões remotas estão corretas |
+| Interface e banco | O projeto utiliza Express, Bootstrap e integração direta com Supabase | Uma alteração de interface não corrige permissões SQL |
 
-## O que não deve ser transplantado
+## Cuidados ao adaptar exemplos
 
-Não recriar tabelas usando o esquema de cursos do vídeo 1 ou do marketplace do vídeo 3. Não adicionar perfis, favoritos, avaliações, Storage ou triggers sem uma necessidade do projeto. Não criar views para tentar contornar permissões. Se uma view se tornar necessária, analisar security_invoker e as permissões das tabelas envolvidas. Não desligar RLS nem confirmação de e-mail como solução para o erro de leitura.
+Os exemplos dos materiais não devem ser copiados sem verificar se correspondem às necessidades e ao esquema atual do SuriAgent. Não é necessário recriar tabelas, adicionar perfis, favoritos, avaliações, Storage ou triggers sem uma função definida no projeto.
 
-## Causa e incertezas
+Também não se deve desativar RLS nem utilizar uma chave administrativa no navegador para contornar erros de acesso. Caso uma view seja necessária, é preciso avaliar suas opções de segurança e as permissões das tabelas envolvidas.
 
-O erro de horários é confirmado como falta de privilégio SELECT para anon, anterior à avaliação dos filtros de turma e dia. A chave publishable não concede privilégios SQL por si só. O fato de o Table Editor exibir registros não comprova que o papel anon os possa consultar.
+## Diagnóstico e situação registrada
 
-Para conhecimentos, zero registros visíveis ainda não identifica sozinho a causa. Conferir a existência do id 4, as políticas, o estado de RLS e o mapeamento. Não afirmar que o banco está vazio ou que a RLS é comprovadamente a única causa.
+O histórico de integração registrou falta de privilégio SELECT para o papel anon na tabela de horários (erro 42501). Após a liberação de leitura, uma consulta real retornou horários, incluindo a validação de uma turma e de um dia da semana.
 
-O diagnóstico anterior à liberação registrou permission_denied, código 42501, em horários e ausência de localização visível na consulta mapeada. Após a responsável executar o GRANT necessário, a leitura dos horários foi confirmada: sete aulas reais retornadas, com validação da tabela e do chat no navegador. Conhecimentos permanece pendente. As alterações de tratamento de erro foram verificadas por 36 testes locais; esses testes não demonstram acesso remoto liberado.
+Para a tabela conhecimentos, a ausência de linhas visíveis não identifica sozinha a causa. É necessário conferir se os registros existem, se as políticas permitem a leitura e se o mapeamento utilizado pela aplicação corresponde ao esquema do banco.
 
-## Procedimento concreto restante
+A leitura do Table Editor no painel administrativo não comprova que o papel anon tenha a mesma permissão. Cada papel deve ser testado com as permissões que a aplicação realmente utiliza.
 
-1. Um administrador do projeto Supabase abre SQL Editor e executa docs/sql/diagnostico-acesso.sql. Esse diagnóstico é somente leitura e não expõe chaves nem conteúdo das linhas escolares.
-2. Definir se horários e endereço são autorizados para consulta pública ou se exigem login.
-3. Para acesso público autorizado, revisar docs/sql/liberar-leitura-revisar.sql considerando as políticas já existentes. Essa proposta não foi executada. Concede apenas leitura dos campos usados pela aplicação; a política de conhecimentos cobre id 4. Políticas permissivas existentes combinam-se por OR e podem ampliar o acesso.
-4. Para acesso restrito, implementar Supabase Auth no aplicativo, validar a sessão no backend e aplicar regras para authenticated em vez da liberação pública para anon. Não usar uma service_role como atalho.
-5. Reexecutar `NODE_USE_ENV_PROXY=1 npm run check:school -- '3ºC (DS)' SEXTA`. Para uma turma existente e acessível, horários deve retornar read_confirmed, e conhecimentos também deve retornar read_confirmed.
-6. Conferir na interface “Onde fica a escola?” e “Quais são as aulas do 3ºC (DS) na sexta-feira?”. A localização deve identificar a fonte Supabase quando a leitura do registro funcionar. A configuração local confirmada não deve ser apresentada como leitura do banco.
+## Procedimento para conferir o acesso
 
-Não há ferramenta administrativa Supabase ou conexão PostgreSQL administrativa disponível nesta sessão. A chave publishable pode ler o que o papel já permite; não executa GRANT ou CREATE POLICY. Portanto a etapa administrativa não pode ser concluída apenas alterando arquivos JavaScript.
+1. Um administrador do projeto Supabase pode executar `docs/sql/diagnostico-acesso.sql` no SQL Editor. O script é de diagnóstico e deve ser lido antes da execução.
+2. Definir quais informações podem ser consultadas publicamente e quais exigem login.
+3. Para leitura pública autorizada, revisar `docs/sql/liberar-leitura-revisar.sql` considerando as permissões e políticas já existentes. Políticas permissivas podem se combinar e ampliar o acesso.
+4. Para informações restritas, implementar a validação da sessão no backend e aplicar as políticas adequadas ao papel `authenticated`.
+5. Após qualquer ajuste, executar novamente a verificação de integração, por exemplo: `NODE_USE_ENV_PROXY=1 npm run check:school -- '3ºC (DS)' SEXTA`.
+6. Conferir na interface perguntas sobre endereço e horários. A resposta deve refletir os dados realmente acessíveis no Supabase.
+
+A chave pública permite somente as operações autorizadas pelas permissões e políticas do banco. Ela não executa comandos administrativos como GRANT ou CREATE POLICY. Essas alterações precisam ser realizadas por alguém com acesso administrativo ao projeto Supabase.

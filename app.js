@@ -27,6 +27,10 @@ function createApp({ templatesDb: db = null, platform = 'local' } = {}) {
         for (const [route, file] of Object.entries(assets)) {
             app.get(route, (req, res) => res.sendFile(path.join(__dirname, 'node_modules', file)));
         }
+        app.get('/.well-known/assetlinks.json', (req, res) => {
+            res.type('application/json');
+            res.sendFile(path.join(__dirname, 'public', '.well-known', 'assetlinks.json'), { dotfiles: 'allow' });
+        });
         app.use(express.static(path.join(__dirname, 'public')));
     }
 

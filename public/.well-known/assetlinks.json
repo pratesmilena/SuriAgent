@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.onrender.suriagent.twa",
+      "sha256_cert_fingerprints": [
+        "CE:8B:D9:84:65:D7:A0:52:83:D7:34:11:63:0E:D7:83:96:1D:E2:22:94:6D:79:86:03:25:0E:6F:6C:5B:3B:3F"
+      ]
+    }
+  }
+]

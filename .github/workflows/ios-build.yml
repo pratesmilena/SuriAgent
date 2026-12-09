@@ -1,0 +1,31 @@
+name: SuriAgent iOS - compilacao de teste
+on:
+  push:
+    branches: [ios-build]
+    paths:
+      - 'SuriAgent-iOS-GitHub.zip'
+      - '.github/workflows/ios-build.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    if: ${{ github.ref == 'refs/heads/ios-build' }}
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extrair projeto iOS
+        run: |
+          test -f SuriAgent-iOS-GitHub.zip
+          unzip -q SuriAgent-iOS-GitHub.zip 'ios/*'
+      - name: Instalar dependencias
+        working-directory: ios
+        run: pod install
+      - name: Compilar para simulador
+        working-directory: ios
+        run: xcodebuild -workspace SuriAgent.xcworkspace -scheme SuriAgent -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SuriAgent-iOS-simulador
+          path: ios/build/Build/Products/Debug-iphonesimulator/SuriAgent.app
+          if-no-files-found: error

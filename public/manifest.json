@@ -21,5 +21,10 @@
       "type": "image/png",
       "purpose": "any maskable"
     }
+  ],
+  "description": "Assistente escolar para consultar horários de aula, conhecer a escola e tirar dúvidas com o SuriAgent.",
+  "categories": [
+    "education",
+    "productivity"
   ]
 }
